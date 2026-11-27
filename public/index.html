@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <title>股市 · US Stocks</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231d1d1f'/%3E%3Cpath d='M10 42 L24 28 L34 36 L54 16' fill='none' stroke='%23fff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body class="cn-colors">
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 16.5l5.2-5.4 3.6 3.3L21 5.5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M16.2 5.5H21v4.8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="appTitle">股市</h1>
+          <div class="session" id="session"><span class="dot"></span><span id="sessionText">正在连接…</span></div>
+        </div>
+      </div>
+
+      <div class="tools">
+        <div class="search-wrap" id="searchWrap">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.6 15.6L20.5 20.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="searchInput" type="search" autocomplete="off" spellcheck="false" placeholder="搜索代码、名称或简称">
+          <kbd class="kbd">/</kbd>
+          <button class="search-clear" id="searchClear" aria-label="clear" hidden>×</button>
+          <div class="search-panel" id="searchPanel" hidden>
+            <div class="panel-label" id="panelLabel">热门美股</div>
+            <div id="searchResults"></div>
+          </div>
+        </div>
+        <button class="pill" id="accountBtn" title="云服务账号 / Cloud account">登录</button>
+        <div class="account-panel" id="accountPanel" hidden>
+          <div class="panel-label" id="accountLabel">云端同步</div>
+          <div id="accountGuest">
+            <p class="account-note" id="accountNote">用邮箱验证码登录后，自选股和设置会同步到云端。</p>
+            <input id="authEmail" type="email" autocomplete="email" placeholder="邮箱地址">
+            <div class="otp-row">
+              <input id="authCode" type="text" inputmode="numeric" maxlength="8" placeholder="验证码" disabled>
+              <button class="primary-btn" id="sendCodeBtn">获取验证码</button>
+            </div>
+            <button class="primary-btn wide" id="verifyCodeBtn" disabled>登录 / 注册</button>
+          </div>
+          <div id="accountUser" hidden>
+            <div class="account-email-label" id="accountEmailLabel">当前账号</div>
+            <div class="user-line"><span class="user-avatar" id="userAvatar">U</span><span id="userLabel"></span></div>
+            <button class="text-btn" id="signOutBtn">退出登录</button>
+          </div>
+          <div class="account-msg" id="authMsg"></div>
+        </div>
+        <button class="pill" id="langBtn" title="切换语言 / Switch language">EN</button>
+        <button class="pill icon-pill" id="colorBtn" title="涨跌配色 / Color scheme">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3a9 9 0 000 18z" fill="currentColor"/></svg>
+        </button>
+        <button class="pill icon-pill" id="refreshBtn" title="刷新 / Refresh">
+          <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 5v6h-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="index-strip" id="indexStrip" aria-label="Market indexes"></section>
+
+    <div class="view-switch">
+      <div class="view-tabs" id="viewTabs">
+        <button class="view-btn active" data-view="quotes" id="viewQuotesBtn">行情</button>
+        <button class="view-btn" data-view="heatmap" id="viewHeatmapBtn">热力图</button>
+        <button class="view-btn" data-view="news" id="viewNewsBtn">热点新闻</button>
+      </div>
+      <div class="view-right"><span class="cloud-status" id="cloudStatus"></span><span class="view-note" id="viewNote"></span></div>
+    </div>
+
+    <main class="workspace" id="workspace">
+      <section class="watchlist-pane">
+        <div class="section-head">
+          <h2 id="watchlistTitle">我的自选</h2>
+          <div class="head-actions">
+            <span class="count" id="watchCount"></span>
+            <button class="text-btn" id="editBtn">编辑</button>
+          </div>
+        </div>
+        <div class="watch-list" id="watchList"></div>
+        <div class="list-foot" id="listFoot"></div>
+      </section>
+
+      <section class="detail-pane" id="detailPane">
+        <button class="back-btn" id="backBtn">
+          <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="backText">自选</span>
+        </button>
+
+        <div class="detail-empty" id="detailEmpty">
+          <div class="empty-icon">
+            <svg viewBox="0 0 48 48"><path d="M6 34l10-11 8 7 18-18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="34" r="2.6" fill="currentColor"/><circle cx="42" cy="12" r="2.6" fill="currentColor"/></svg>
+          </div>
+          <p id="emptyText">从左侧选择一只股票查看行情</p>
+        </div>
+
+        <div class="detail" id="detail" hidden>
+          <div class="detail-head">
+            <div class="detail-id">
+              <div class="d-name"><span id="dName">—</span><span class="d-exch" id="dExch"></span></div>
+              <div class="d-ticker" id="dTicker"></div>
+            </div>
+            <button class="star-btn" id="starBtn"></button>
+          </div>
+
+          <div class="d-price-row">
+            <div class="d-price" id="dPrice">—</div>
+            <div class="d-currency" id="dCurrency">USD</div>
+          </div>
+          <div class="d-change" id="dChange"></div>
+          <div class="d-asof" id="dAsOf"></div>
+
+          <div class="range-bar" id="rangeBar"></div>
+
+          <div class="chart-box" id="chartBox">
+            <svg id="chart" preserveAspectRatio="none" aria-label="price chart"></svg>
+            <div class="chart-tip" id="chartTip" hidden></div>
+          </div>
+          <div class="chart-axis" id="chartAxis"></div>
+
+          <div class="stats" id="stats"></div>
+          <div class="d-source" id="dSource"></div>
+        </div>
+      </section>
+    </main>
+
+    <section class="heatmap-pane" id="heatmapPane" hidden>
+      <div class="heatmap-head">
+        <div class="heatmap-heading">
+          <h2 id="heatmapTitle">美股板块热力图</h2>
+          <div class="heatmap-sub" id="heatmapSub">面积按总市值 · 颜色按涨跌幅</div>
+        </div>
+        <div class="heatmap-legend" id="heatmapLegend"></div>
+      </div>
+      <div class="heatmap-canvas" id="heatmapCanvas"></div>
+      <div class="heatmap-foot" id="heatmapFoot"></div>
+    </section>
+
+    <section class="news-pane" id="newsPane" hidden>
+      <div class="news-head">
+        <div class="news-heading">
+          <h2 id="newsTitle">热点新闻</h2>
+          <div class="news-sub" id="newsSub">来自你关注股票的资讯 · 按热度排序</div>
+        </div>
+        <button class="text-btn" id="newsRefreshBtn">刷新</button>
+      </div>
+      <div class="news-list" id="newsList"></div>
+      <div class="news-foot" id="newsFoot"></div>
+    </section>
+
+    <div class="heatmap-tip" id="heatmapTip" hidden></div>
+
+    <footer class="footer">
+      <span id="footerNote">行情数据来自公开接口，仅供查看，不构成投资建议。</span>
+      <span class="footer-src" id="footerSrc"></span>
+    </footer>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+  <script src="cloud-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

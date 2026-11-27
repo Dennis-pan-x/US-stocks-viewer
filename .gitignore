@@ -1,0 +1,8 @@
+node_modules/
+*.log
+.env
+.env.*
+.DS_Store
+
+# Local preview screenshots and generated artifacts are not source code
+*.png

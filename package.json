@@ -1,0 +1,12 @@
+{
+  "name": "us-stocks-watch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minimal US stocks watchlist, quotes and sector heatmap",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
